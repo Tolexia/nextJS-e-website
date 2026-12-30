@@ -6,12 +6,15 @@
   gap: 1em;
   align-items: center;
   padding: 1em 1.5em;
-  background: #111;
+  z-index: 2;
+  background: #141414;
+  border-top: 1px solid #555;
   color: #fff;
 }
 
 .banner a {
   color: #fff;
+  text-decoration: underline;
 }
 
 .actions {
@@ -20,8 +23,13 @@
 }
 
 .actions button {
-  padding: 0.5em 0.8em;
-  cursor: pointer;
+  flex: 1;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid #fff;
+  background: none;
+  color: #fff;
+  font-weight: 700;
 }
 
 @media screen and (max-width: 768px) {

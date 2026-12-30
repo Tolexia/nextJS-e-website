@@ -1,30 +1,27 @@
-import Head from "next/head";
+import Seo from "@/components/Seo";
 import { seller, sellerField, sellerIsComplete } from "@/config/seller";
 import styles from "@/styles/Legal.module.css";
 
 export default function LegalPage({ title, description, children }) {
   return (
-    <>
-      <Head>
-        <title>{title}</title>
-        <meta name="description" content={description} />
-      </Head>
-      <article className={styles.article}>
-        {!sellerIsComplete() && (
-          <p className={styles.warning} role="status">
-            Identité du vendeur incomplète dans la configuration. Ne pas ouvrir
-            la boutique au public tant que le nom, l&apos;adresse, le SIRET et
-            l&apos;e-mail ne sont pas renseignés.
-          </p>
-        )}
-        <h1>{title}</h1>
-        <p>{sellerField(seller.name)}, {sellerField(seller.legalForm)}</p>
-        <p>{sellerField(seller.address)}</p>
-        <p>SIRET : {sellerField(seller.siret)}</p>
-        <p>TVA : {sellerField(seller.vatNumber)}</p>
-        <p>Contact : {sellerField(seller.email)} {seller.phone ? ` / ${seller.phone}` : ""}</p>
-        {children}
-      </article>
-    </>
+    <article className={styles.article}>
+      <Seo title={title} description={description} />
+      <h1>{title}</h1>
+      {sellerIsComplete() ? (
+        <>
+          <p>{seller.name}, {sellerField(seller.legalForm)}</p>
+          <p>{seller.address}</p>
+          <p>SIRET: {seller.siret}</p>
+          <p>VAT: {sellerField(seller.vatNumber)}</p>
+          <p>Contact: {seller.email}{seller.phone ? ` / ${seller.phone}` : ""}</p>
+        </>
+      ) : (
+        <p className={styles.notice}>
+          Sniky is a demo shop: no company sells through it and nothing is shipped.
+          These pages show what a real shop would publish.
+        </p>
+      )}
+      {children}
+    </article>
   );
 }

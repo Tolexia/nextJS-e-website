@@ -1,0 +1,21 @@
+.quantity {
+  display: inline-grid;
+  grid-template-columns: 2.75rem 2rem 2.75rem;
+  align-items: center;
+  border: 2px solid currentColor;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.quantity button {
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+}
+
+.quantity button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

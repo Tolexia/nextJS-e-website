@@ -18,10 +18,11 @@
 - [ ] Suivi client par e-mail et numéro de commande.
 - [ ] Back-office : client, montant, et réécriture de statut sans remplacer toute la commande.
 - [ ] Limiter le nombre de créations de commande.
-- [ ] Panier : fusionner les lignes du même article et modifier la quantité.
-- [ ] SEO : titres, URLs produit, sitemap.
+- [x] Panier : fusionner les lignes du même article et modifier la quantité.
+- [ ] SEO : URLs produit, sitemap. Les titres et descriptions sont faits.
 - [ ] Euro TTC si la vente vise la France.
-- [ ] Vérifier l'accueil et la fiche produit sur mobile.
+- [x] Vérifier l'accueil et la fiche produit sur mobile.
+- [ ] Pointures : stock par pointure, choix sur la fiche, réservation au checkout.
 - [ ] Remontée des erreurs en production.
 - [ ] Accessibilité du parcours d'achat.
 

@@ -4,21 +4,23 @@ import { seller, sellerField } from "@/config/seller";
 export default function MentionsLegales() {
   return (
     <LegalPage
-      title="Mentions légales"
-      description="Éditeur du site, hébergeur et contact."
+      title="Legal notice"
+      description="Publisher, host and contact."
     >
-      <h2>Édition</h2>
-      <p>Directeur de la publication : {sellerField(seller.publicationDirector)}</p>
-      <h2>Hébergement de l&apos;application</h2>
+      <h2>Publisher</h2>
       <p>
-        {seller.host}, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.
-        La base de données et les images sont hébergées par Google Firebase
-        (Google Ireland Ltd pour les clients européens).
+        Publication director: {sellerField(seller.publicationDirector)}
       </p>
-      <h2>Propriété intellectuelle</h2>
+      <h2>Hosting</h2>
       <p>
-        Les textes, photographies et marques présentés sur ce site restent la
-        propriété de leurs titulaires. Toute reproduction non autorisée est interdite.
+        {seller.host}, 440 N Barranca Ave #4133, Covina, CA 91723, United
+        States. Google Firebase hosts the database and the images (Google
+        Ireland Ltd for European customers).
+      </p>
+      <h2>Intellectual property</h2>
+      <p>
+        The texts, photographs and brands shown on this site belong to their
+        owners. They may not be reproduced without permission.
       </p>
     </LegalPage>
   );

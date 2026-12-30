@@ -1,0 +1,21 @@
+.logo {
+  display: inline-block;
+  font-size: 1.7rem;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.logo span {
+  display: block;
+  padding-right: 0.06em;
+}
+
+.logo svg {
+  display: block;
+  width: 108%;
+  height: 0.26em;
+  margin-top: 0.02em;
+  fill: var(--signal);
+}

@@ -10,7 +10,7 @@ function siteUrl() {
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({ message: "Méthode non autorisée" });
+    return res.status(405).json({ message: "Method not allowed" });
   }
 
   let db = null;
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     const { customer, items } = assertCheckoutInput(req.body);
     const secret = process.env.STRIPE_SECRET_KEY;
     if (!secret) {
-      return res.status(503).json({ message: "Paiement indisponible" });
+      return res.status(503).json({ message: "Payment is not available yet" });
     }
 
     db = getAdminDatabase();
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
       console.error(error);
     }
     return res.status(status).json({
-      message: status >= 500 ? "Impossible de créer la commande" : error.message,
+      message: status >= 500 ? "The order could not be created. Nothing was charged." : error.message,
     });
   }
 }

@@ -1,126 +1,119 @@
-import styles from "@/styles/layout.module.css";
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
+import styles from "@/styles/layout.module.css";
 import Footer from '@/components/footer'
 import CookieBanner from '@/components/CookieBanner'
-import { resolveCartImage } from '@/utils/cartImage'
+import Logo from '@/components/Logo'
+import Quantity from '@/components/Quantity'
 import { useCart } from '@/components/cartContext'
+import { lookOf } from '@/config/looks'
+import { cartCents, formatCents, lineCents, maxQuantity } from '@/lib/cart.mjs'
 
-export default function Layout({ children }) {
-    const { items, itemCount, cartOpen, setCartOpen, removeItem } = useCart();
-    const [activeMenu, setactiveMenu] = useState(null);
+const LINKS = [
+    { href: '/items', label: 'All pairs' },
+    { href: '/items?gender=homme', label: 'Men' },
+    { href: '/items?gender=femme', label: 'Women' },
+    { href: '/about', label: 'About' },
+];
+
+function Bag() {
+    const { items, cartOpen, setCartOpen, setQuantity } = useCart();
+    const dialog = useRef(null);
+    const router = useRouter();
 
     useEffect(() => {
-        const main = document.querySelector('main');
-        if (!main) {
-            return undefined;
+        if (cartOpen && !dialog.current.open) {
+            dialog.current.showModal();
+        } else if (!cartOpen && dialog.current.open) {
+            dialog.current.close();
         }
-        const closeCart = () => setCartOpen(false);
-        main.addEventListener('click', closeCart);
-        return () => main.removeEventListener('click', closeCart);
-    }, [setCartOpen]);
+    }, [cartOpen]);
 
-    const cartPanel = items.length > 0 ? (
-        <div>
-            {items.map((item, i) => {
-                if (!item || typeof item !== 'object') {
-                    return null;
-                }
-                const quantity = Number(item.nb) || 0;
-                const imageSrc = resolveCartImage(item.filename);
-                return (
-                    <div id={i} key={i} className={styles.cartItem}>
-                        <Image
-                            src={imageSrc}
-                            alt={item.name || 'Product'}
-                            width={40}
-                            height={40}
-                        />
-                        <div className={styles.itemDescription}>
-                            <span>{item.name}</span>
-                            <span>${item.price} x {quantity} <b>${parseFloat(item.price) * quantity}</b></span>
-                        </div>
-                        <span
-                            className={styles.removal}
-                            data-id={i}
-                            onClick={(e) => {
-                                if (confirm("Remove this item ?")) {
-                                    removeItem(e.target.dataset.id);
-                                }
-                            }}
-                        >
-                            X
-                        </span>
+    useEffect(() => {
+        const close = () => setCartOpen(false);
+        router.events.on('routeChangeStart', close);
+        return () => router.events.off('routeChangeStart', close);
+    }, [router.events, setCartOpen]);
+
+    return (
+        <dialog
+            ref={dialog}
+            className={styles.bag}
+            aria-labelledby="bag-title"
+            onClose={() => setCartOpen(false)}
+            onClick={(event) => event.target === dialog.current && setCartOpen(false)}
+        >
+            <div className={styles.bagInner}>
+                <div className={styles.bagHead}>
+                    <h2 id="bag-title">Your bag</h2>
+                    <button type="button" onClick={() => setCartOpen(false)}>Close</button>
+                </div>
+                {items.length === 0 ? (
+                    <div className={styles.bagEmpty}>
+                        <p>Nothing in here yet.</p>
+                        <Link href="/items" onClick={() => setCartOpen(false)}>Go to the wall</Link>
                     </div>
-                );
-            })}
-            <Link href="/checkout" className={styles.checkout}>checkout</Link>
-        </div>
-    ) : (
-        <p>Your cart is empty.</p>
+                ) : (
+                    <>
+                        <ul className={styles.lines}>
+                            {items.map((item) => {
+                                const look = lookOf(item);
+                                return (
+                                    <li key={item.id} style={look.style}>
+                                        <span className={styles.thumb}>
+                                            {look.image && <Image src={look.image} alt="" width={96} height={50} />}
+                                        </span>
+                                        <div>
+                                            <p className={styles.lineName}>{item.name}</p>
+                                            <Quantity
+                                                label={item.name}
+                                                value={item.nb}
+                                                max={maxQuantity(item)}
+                                                onChange={(nb) => setQuantity(item.id, nb)}
+                                            />
+                                        </div>
+                                        <div className={styles.lineEnd}>
+                                            <span>{formatCents(lineCents(item))}</span>
+                                            <button type="button" aria-label={`Remove ${item.name}`} onClick={() => setQuantity(item.id, 0)}>Remove</button>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                        <Link href="/checkout" className={styles.checkout} onClick={() => setCartOpen(false)}>
+                            Check out <span>{formatCents(cartCents(items))}</span>
+                        </Link>
+                    </>
+                )}
+            </div>
+        </dialog>
     );
+}
+
+export default function Layout({ children }) {
+    const { itemCount, setCartOpen } = useCart();
+    const { asPath } = useRouter();
 
     return (
         <div className={styles.layout}>
-            <nav className={styles.nav}>
-                <Link className={styles.logolink} href="/">
-                    <Image
-                        className={styles.logo}
-                        src="/images/logo.svg"
-                        alt="sneakers logo"
-                        width={138}
-                        height={25}
-                        priority
-                    />
-                </Link>
-                <div className={styles.burger}>
-                    <input type="checkbox" onChange={() => setactiveMenu(activeMenu == null ? styles.active : null)}/>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <ul></ul>
-                </div>
-                <div className={[styles.navLeft, activeMenu].join(' ')}>
-                    <Link href="/items?gender=homme">Men</Link>
-                    <Link href="/items?gender=femme">Women</Link>
-                    <Link href="/about">About</Link>
-                    <Link href="/contact">Contact</Link>
-                </div>
-                <div className={[styles.navRight, activeMenu].join(' ')}>
-                    <div className={styles.cartSection}>
-                        <span className={styles.itemcount}>{itemCount}</span>
-                        <Image
-                            className={styles.test}
-                            src="/images/icon-cart.svg"
-                            alt="cart"
-                            width={30}
-                            height={30}
-                            priority
-                            onClick={() => setCartOpen(!cartOpen)}
-                        />
-                        <div className={[styles.cartDisplay, !cartOpen && styles.noactive].filter(Boolean).join(' ')} id="cart">
-                            <span className={styles.cartDisplayTitle}>Cart</span>
-                            <div>
-                                {cartPanel}
-                            </div>
-                        </div>
-                    </div>
-                    <Image
-                        className={styles.avatar}
-                        src="/images/tolexia.jpg"
-                        alt="Next.js Logo"
-                        width={45}
-                        height={45}
-                        priority
-                    />
-                </div>
-            </nav>
-            <main className={styles.mainwrapper}>
-                {children}
-            </main>
+            <a className={styles.skip} href="#main">Skip to content</a>
+            <header className={styles.header}>
+                <Link className={styles.home} href="/" aria-label="Sniky, home"><Logo /></Link>
+                <nav className={styles.nav}>
+                    {LINKS.map(({ href, label }) => (
+                        <Link key={href} href={href} aria-current={asPath === href ? 'page' : undefined}>{label}</Link>
+                    ))}
+                </nav>
+                <button type="button" className={styles.bagButton} onClick={() => setCartOpen(true)}>
+                    Bag <span>{itemCount}</span>
+                </button>
+            </header>
+            <main id="main" className={styles.main}>{children}</main>
             <Footer />
             <CookieBanner />
+            <Bag />
         </div>
     );
 }

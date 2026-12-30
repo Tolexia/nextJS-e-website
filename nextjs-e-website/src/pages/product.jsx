@@ -1,12 +1,14 @@
-import Head from 'next/head'
-import styles from '@/styles/Product.module.css'
+import { useState } from 'react';
 import Image from 'next/image'
-import { ReactSVG } from "react-svg";
-import React, { useState } from 'react';
 import { query, getDatabase, ref, orderByChild, equalTo, get } from "firebase/database"
+import styles from '@/styles/Product.module.css'
 import firebase_app from "@/components/config"
+import IntentLink from '@/components/IntentLink'
+import Quantity from '@/components/Quantity'
+import Seo from '@/components/Seo'
 import { useCart } from '@/components/cartContext'
-import { parseImageList } from '@/utils/cartImage'
+import { lookOf } from '@/config/looks'
+import { formatPrice, maxQuantity } from '@/lib/cart.mjs'
 import { readStock } from '@/lib/stock.mjs'
 
 function struckPrice(price, discount) {
@@ -21,93 +23,108 @@ function struckPrice(price, discount) {
     return (current / (1 - percent / 100)).toFixed(2);
 }
 
-function Product({item}){
-    const { addItem, items: cartItems } = useCart();
-    const [count, setCount] = useState(0);
-    const images = item ? parseImageList(item.filename) : [];
-    const [mainPic, setMainPic] = useState(images[0] || "/images/icon-cart.svg");
-
-    if (!item) {
-        return <p>Ce produit est introuvable.</p>;
+function stockLabel(stock, available) {
+    if (stock === null) {
+        return "Not available to order yet";
     }
+    if (stock === 0) {
+        return "Sold out";
+    }
+    if (available === 0) {
+        return "All the pairs you can order are in your bag";
+    }
+    return stock <= 5 ? `Only ${stock} left` : "In stock";
+}
+
+function ProductView({ item }) {
+    const { addItem, items: cartItems } = useCart();
+    const [count, setCount] = useState(1);
+    const [shot, setShot] = useState(0);
+    const look = lookOf(item);
+    // A single photo shows the same thing as the cutout.
+    const shots = look.cutout
+        ? [look.cutout, ...(look.photos.length > 1 ? look.photos : [])]
+        : look.photos;
+    const onStage = Boolean(look.cutout) && shot === 0;
 
     const previousPrice = struckPrice(item.price, item.discount);
     const stock = readStock(item.stock);
-    const alreadyInCart = cartItems
-        .filter((entry) => entry?.id === item.id)
-        .reduce((sum, entry) => sum + (Number(entry.nb) || 0), 0);
-    const remaining = stock === null ? 0 : Math.max(0, stock - alreadyInCart);
+    const inCart = cartItems.find((entry) => entry.id === item.id)?.nb || 0;
+    const available = Math.max(0, maxQuantity(item) - inCart);
+    const quantity = Math.min(count, available);
 
     return (
-    <>
-        <Head>
-            <title>{item.name}</title>
-            <meta name="description" content={item.description || item.name} />
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <link rel="icon" href="/favicon.ico" />
-        </Head>
-        <div className={styles.wrapper}>
-            <section className={styles.gallery}>
-            <Image
-                className={styles.mainPicture}
-                src={mainPic}
-                alt={item.name}
-                width={500}
-                height={500}
-                priority
-            />
-            <div className={styles.thumbnails}>
-                {images.map((src, index) => (
-                    <button
-                        key={src}
-                        type="button"
-                        className={styles.thumbButton}
-                        aria-label={`Photo ${index + 1}`}
-                        onClick={() => setMainPic(src)}
-                    >
+        <article className={styles.product} style={look.style}>
+            <Seo title={item.name} description={item.description || item.name} />
+            <div className={styles.gallery}>
+                <div className={styles.frame}>
+                    {onStage && <p className={styles.word} aria-hidden="true">{look.word}</p>}
+                    {shots[shot] && (
                         <Image
-                            src={src}
+                            className={onStage ? styles.cutout : styles.photo}
+                            src={shots[shot]}
                             alt={item.name}
-                            width={100}
-                            height={100}
+                            width={1000}
+                            height={onStage ? 520 : 1000}
+                            priority
                         />
-                    </button>
-                ))}
-            </div>
-            </section>
-            <section className={styles.infos}>
-               <h5 className={styles.brand}>{item.brand}</h5>
-               <h1 className={styles.model}>{item.name}</h1>
-               <p className={styles.description}>
-                {item.description}
-               </p>
-               <div>
-                <div className={styles.price}>
-                        <span className={styles.priceValue}>$ {item.price}</span>
-                        {previousPrice ? <span className={styles.discount}>{item.discount}%</span> : null}
+                    )}
                 </div>
-                    {previousPrice ? <span className={styles.initial}>$ {previousPrice}</span> : null}
-               </div>
-               <p>{stock === null ? "Stock non renseigné" : remaining === 0 ? "Rupture de stock" : `${remaining} en stock`}</p>
-               <div className={styles.handlecart}>
-                    <div className={styles.handleitem}>
-                        <button type='button' onClick={() => setCount(count > 1 ? count - 1 : 0)} className={styles.less}>-</button>
-                        <input type='text' className={styles.itemNb} value={count} readOnly/>
-                        <button type='button' onClick={() => setCount(count >= remaining ? count : count + 1)} className={styles.more} disabled={count >= remaining}>+</button>
+                {shots.length > 1 && (
+                    <div className={styles.thumbs}>
+                        {shots.map((src, index) => (
+                            <button
+                                key={src}
+                                type="button"
+                                aria-label={`Photo ${index + 1}`}
+                                aria-pressed={index === shot}
+                                onClick={() => setShot(index)}
+                            >
+                                <Image src={src} alt="" width={90} height={90} />
+                            </button>
+                        ))}
                     </div>
-                    <button type='button' className={styles.add2cart} disabled={count < 1 || count > remaining} onClick={() => addItem(item, count)}>
-                    <ReactSVG
-                        className={styles.cartIcon}
-                        src="/images/icon-cart.svg"
-                    />
-                    Add to cart
+                )}
+            </div>
+            <div className={styles.infos}>
+                <p className={styles.brand}>{item.brand}</p>
+                <h1>{item.name}</h1>
+                <p className={styles.description}>{item.description}</p>
+                <p className={styles.price}>
+                    {formatPrice(item.price)}
+                    {previousPrice && <> <s>{formatPrice(previousPrice)}</s> <span>−{Number.parseInt(item.discount, 10)}%</span></>}
+                </p>
+                <p className={styles.stock}>{stockLabel(stock, available)}</p>
+                <div className={styles.buy}>
+                    <Quantity label={item.name} value={quantity} min={Math.min(1, available)} max={available} onChange={setCount} />
+                    <button
+                        type="button"
+                        className={styles.add}
+                        disabled={available === 0}
+                        onClick={() => { addItem(item, quantity); setCount(1); }}
+                    >
+                        Add to bag
                     </button>
-               </div>
-            </section>
-        </div>
-    </>
+                </div>
+            </div>
+        </article>
     )
 }
+
+function Product({ item }) {
+    if (!item) {
+        return (
+            <div className={styles.missing}>
+                <Seo title="Pair not found" description="This pair is not on the Sniky wall." />
+                <h1>This pair is gone</h1>
+                <p>It may have been renamed or taken off the wall.</p>
+                <IntentLink href="/items">See all pairs</IntentLink>
+            </div>
+        );
+    }
+    return <ProductView key={item.id} item={item} />;
+}
+
 Product.getInitialProps = async (context) => {
     const productName = context.query.id;
     if (!productName || Array.isArray(productName)) {

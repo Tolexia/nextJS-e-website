@@ -18,7 +18,7 @@ function clean(value, max) {
 
 export function assertCheckoutInput(body) {
   if (!body || typeof body !== "object") {
-    throw badRequest("Corps invalide");
+    throw badRequest("Invalid request");
   }
 
   const customer = {
@@ -33,33 +33,33 @@ export function assertCheckoutInput(body) {
 
   for (const [key, value] of Object.entries(customer)) {
     if (!value) {
-      throw badRequest(`Champ manquant : ${key}`);
+      throw badRequest(`Missing field: ${key}`);
     }
   }
 
   if (!EMAIL.test(customer.email)) {
-    throw badRequest("E-mail invalide");
+    throw badRequest("Invalid email address");
   }
 
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 20) {
-    throw badRequest("Panier invalide");
+    throw badRequest("Invalid bag");
   }
 
   const quantities = new Map();
   for (const line of body.items) {
     if (!line || typeof line.id !== "string" || !ID.test(line.id)) {
-      throw badRequest("Article inconnu");
+      throw badRequest("Unknown item");
     }
     const quantity = Number(line.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
-      throw badRequest("Quantité invalide");
+      throw badRequest("Invalid quantity");
     }
     quantities.set(line.id, (quantities.get(line.id) || 0) + quantity);
   }
 
   const items = [...quantities.entries()].map(([id, quantity]) => {
     if (quantity > 10) {
-      throw badRequest("Quantité invalide");
+      throw badRequest("Invalid quantity");
     }
     return { id, quantity };
   });
@@ -71,11 +71,11 @@ export function priceOrderLines(requested, shoesById) {
   const lines = requested.map((line) => {
     const product = shoesById[line.id];
     if (!product || typeof product !== "object") {
-      throw badRequest("Un article n'est plus disponible");
+      throw badRequest("One of the pairs is no longer available");
     }
     const unitPriceCents = priceToCents(product.price);
     if (unitPriceCents <= 0) {
-      throw badRequest("Prix article invalide");
+      throw badRequest("Invalid item price");
     }
     return {
       id: line.id,
@@ -87,7 +87,7 @@ export function priceOrderLines(requested, shoesById) {
 
   const totalCents = lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);
   if (totalCents < 50) {
-    throw badRequest("Montant trop faible pour le paiement");
+    throw badRequest("The total is too low to be charged");
   }
 
   return { lines, totalCents };

@@ -18,7 +18,7 @@ export async function reserveProductStock(db, productId, quantity) {
   if (!result.committed) {
     const snapshot = await db.ref(`shoes/${productId}/stock`).get();
     const stock = snapshot.exists() ? readStock(snapshot.val()) : null;
-    throw conflict(stock === null ? "Stock non renseigné pour un article" : "Stock insuffisant");
+    throw conflict(stock === null ? "One of the pairs is not available to order yet" : "Not enough pairs left in stock");
   }
 }
 

@@ -4,18 +4,17 @@ export default function Cookies() {
   return (
     <LegalPage
       title="Cookies"
-      description="Cookies de panier et de mesure d'audience."
+      description="What the shop keeps in your browser."
     >
-      <h2>Nécessaires</h2>
+      <h2>Needed</h2>
       <p>
-        Le panier est gardé dans le stockage local du navigateur. Ce n&apos;est
-        pas un cookie tiers. Il n&apos;est pas utilisé pour suivre la navigation.
+        Your bag is kept in your browser’s local storage. It isn’t a
+        third-party cookie and isn’t used to follow you.
       </p>
-      <h2>Mesure d&apos;audience</h2>
+      <h2>Audience measurement</h2>
       <p>
-        Firebase Analytics n&apos;est activé que si vous acceptez. Vous pouvez
-        refuser, ou effacer le choix en supprimant la clé cookie-consent du
-        stockage local.
+        Firebase Analytics only starts if you accept. You can refuse, or clear
+        your choice by deleting the cookie-consent key from local storage.
       </p>
     </LegalPage>
   );
