@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { getDatabase, ref, get, set } from "firebase/database";
+import { getDatabase, ref, get, remove, set } from "firebase/database";
 import styles from '@/styles/Admin.module.css';
 import firebase_app from "@/components/config";
 import { auth, ensureAdminAuth } from '@/components/auth';
 import WithAuth from '@/components/withAuth';
 import Link from 'next/link';
+import { isAwaitingPayment } from '@/lib/orderDeletion.mjs';
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -41,6 +42,28 @@ const AdminOrders = () => {
     } catch (error) {
       console.error(error);
       setLoadError("Impossible de mettre à jour la commande.");
+    }
+  };
+
+  const deleteOrder = async (orderId) => {
+    if (!confirm(`Supprimer définitivement la commande #${orderId.slice(0, 8)} ?`)) {
+      return;
+    }
+    try {
+      await ensureAdminAuth();
+      const orderRef = ref(getDatabase(firebase_app), `orders/${orderId}`);
+      // Relire la commande : elle a pu être payée depuis l'affichage de la liste.
+      const snapshot = await get(orderRef);
+      if (isAwaitingPayment(snapshot.val())) {
+        setLoadError("Le client peut encore payer cette commande. Réessayez une fois la session Stripe expirée (24 h).");
+        return;
+      }
+      await remove(orderRef);
+      setSelectedOrders((prev) => prev.filter((id) => id !== orderId));
+      await fetchOrders();
+    } catch (error) {
+      console.error(error);
+      setLoadError("Impossible de supprimer la commande.");
     }
   };
 
