@@ -1,12 +1,16 @@
 import { priceToCents } from "./money.mjs";
-import { readStock } from "./stock.mjs";
+import { isSize, sizeStock } from "./sizes.mjs";
 
-// The checkout API refuses more than 10 of the same pair.
+// The checkout API refuses more than 10 of the same pair in one size.
 export const MAX_PER_LINE = 10;
 
 export function maxQuantity(item) {
-  const stock = readStock(item?.stock);
+  const stock = sizeStock(item, item?.size);
   return stock === null ? 0 : Math.min(stock, MAX_PER_LINE);
+}
+
+export function lineKey(item) {
+  return `${item.id}:${item.size}`;
 }
 
 function toQuantity(value) {
@@ -14,11 +18,11 @@ function toQuantity(value) {
   return Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
 }
 
-// Older carts could hold the same pair on several lines, or lines without an id
+// Older carts could hold the same pair on several lines, or lines without an id or a size
 // that the checkout API cannot price.
 export function normalizeCart(items) {
   return (Array.isArray(items) ? items : []).reduce((cart, item) => (
-    item && typeof item.id === "string" ? addLine(cart, item, item.nb) : cart
+    item && typeof item.id === "string" && isSize(item.size) ? addLine(cart, item, item.nb) : cart
   ), []);
 }
 
@@ -27,22 +31,22 @@ export function addLine(cart, item, quantity) {
   if (!item?.id || added === 0) {
     return cart;
   }
-  const existing = cart.find((line) => line.id === item.id);
+  const existing = cart.find((line) => lineKey(line) === lineKey(item));
   const nb = Math.min((existing?.nb || 0) + added, maxQuantity(item));
   if (nb === 0) {
     return cart;
   }
   return existing
-    ? cart.map((line) => (line.id === item.id ? { ...line, ...item, nb } : line))
+    ? cart.map((line) => (lineKey(line) === lineKey(item) ? { ...line, ...item, nb } : line))
     : [...cart, { ...item, nb }];
 }
 
-export function setLineQuantity(cart, id, quantity) {
+export function setLineQuantity(cart, key, quantity) {
   const nb = toQuantity(quantity);
   if (nb === 0) {
-    return cart.filter((line) => line.id !== id);
+    return cart.filter((line) => lineKey(line) !== key);
   }
-  return cart.map((line) => (line.id === id ? { ...line, nb: Math.min(nb, maxQuantity(line)) } : line));
+  return cart.map((line) => (lineKey(line) === key ? { ...line, nb: Math.min(nb, maxQuantity(line)) } : line));
 }
 
 export function lineCents(line) {

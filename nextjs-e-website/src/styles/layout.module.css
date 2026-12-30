@@ -150,8 +150,11 @@
   height: auto;
 }
 
-.lineName {
+.lineSize {
   margin-bottom: 0.6rem;
+}
+
+.lineName {
   font-weight: 700;
   line-height: 1.25;
 }

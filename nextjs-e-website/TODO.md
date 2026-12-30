@@ -7,7 +7,7 @@
 - [ ] Remplir `src/config/seller.js` : nom, forme juridique, adresse, SIRET, TVA, e-mail, téléphone, directeur de publication.
 - [ ] Créer `.env.local` à partir de `.env.example` : `NEXT_PUBLIC_SITE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `FIREBASE_SERVICE_ACCOUNT_JSON`.
 - [ ] Dans Stripe, ajouter les webhooks `checkout.session.completed` et `checkout.session.expired` vers `/api/stripe-webhook`.
-- [ ] Renseigner le stock de chaque produit déjà en base (admin produit). Sans entier de stock, l'achat est refusé.
+- [ ] Renseigner le stock par pointure de chaque produit déjà en base (admin produit). Sans pointure, l'achat est refusé.
 - [ ] Vérifier que le bucket Storage `nextjs-e-website.appspot.com` est actif.
 - [ ] Déployer cette version de l'app et les règles Firebase (`database` + `storage`) ensemble. Déployer les règles avant l'app couperait le checkout encore en ligne, qui écrit la commande depuis le navigateur.
 
@@ -22,7 +22,7 @@
 - [ ] SEO : URLs produit, sitemap. Les titres et descriptions sont faits.
 - [ ] Euro TTC si la vente vise la France.
 - [x] Vérifier l'accueil et la fiche produit sur mobile.
-- [ ] Pointures : stock par pointure, choix sur la fiche, réservation au checkout.
+- [x] Pointures : stock par pointure, choix sur la fiche, réservation au checkout.
 - [ ] Remontée des erreurs en production.
 - [ ] Accessibilité du parcours d'achat.
 

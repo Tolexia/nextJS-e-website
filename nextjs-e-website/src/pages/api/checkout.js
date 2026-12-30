@@ -34,7 +34,7 @@ export default async function handler(req, res) {
 
     const { lines, totalCents } = priceOrderLines(items, shoesById);
     for (const line of lines) {
-      await reserveProductStock(db, line.id, line.quantity);
+      await reserveProductStock(db, line);
       reserved.push(line);
     }
 
@@ -59,7 +59,7 @@ export default async function handler(req, res) {
         price_data: {
           currency: "usd",
           unit_amount: line.unitPriceCents,
-          product_data: { name: line.name },
+          product_data: { name: `${line.name}, EU ${line.size}` },
         },
       })),
       success_url: `${siteUrl()}/order-confirmation?session_id={CHECKOUT_SESSION_ID}`,
@@ -84,12 +84,12 @@ export default async function handler(req, res) {
         await orderRef.remove().catch(() => {});
       } else {
         for (const line of reserved) {
-          await releaseProductStock(db, line.id, line.quantity).catch((releaseError) => console.error(releaseError));
+          await releaseProductStock(db, line).catch((releaseError) => console.error(releaseError));
         }
       }
     } else if (db) {
       for (const line of reserved) {
-        await releaseProductStock(db, line.id, line.quantity).catch((releaseError) => console.error(releaseError));
+        await releaseProductStock(db, line).catch((releaseError) => console.error(releaseError));
       }
     }
     const status = error.status || 500;

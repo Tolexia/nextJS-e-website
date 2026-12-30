@@ -1,10 +1,12 @@
-import admin from "firebase-admin";
+import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getDatabase } from "firebase-admin/database";
 
 const databaseURL = "https://nextjs-e-website-default-rtdb.europe-west1.firebasedatabase.app";
 
 export function getAdminApp() {
-  if (admin.apps.length > 0) {
-    return admin.app();
+  if (getApps().length > 0) {
+    return getApp();
   }
 
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
@@ -23,15 +25,14 @@ export function getAdminApp() {
     throw error;
   }
 
-  return admin.initializeApp({
-    credential: admin.credential.cert(credentials),
+  return initializeApp({
+    credential: cert(credentials),
     databaseURL,
   });
 }
 
 export function getAdminDatabase() {
-  getAdminApp();
-  return admin.database();
+  return getDatabase(getAdminApp());
 }
 
 export async function verifyAdminToken(authorization) {
@@ -42,8 +43,7 @@ export async function verifyAdminToken(authorization) {
     throw error;
   }
 
-  getAdminApp();
-  const decoded = await admin.auth().verifyIdToken(match[1]);
+  const decoded = await getAuth(getAdminApp()).verifyIdToken(match[1]);
   if (decoded.admin !== true) {
     const error = new Error("Compte non autorisé");
     error.status = 403;

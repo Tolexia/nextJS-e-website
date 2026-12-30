@@ -1,4 +1,5 @@
 import { priceToCents } from "./money.mjs";
+import { isSize } from "./sizes.mjs";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ID = /^[-A-Za-z0-9_]{1,128}$/;
@@ -50,19 +51,25 @@ export function assertCheckoutInput(body) {
     if (!line || typeof line.id !== "string" || !ID.test(line.id)) {
       throw badRequest("Unknown item");
     }
+    if (!isSize(line.size)) {
+      throw badRequest("Pick a size for every pair");
+    }
     const quantity = Number(line.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
       throw badRequest("Invalid quantity");
     }
-    quantities.set(line.id, (quantities.get(line.id) || 0) + quantity);
+    const key = `${line.id}:${line.size}`;
+    quantities.set(key, {
+      id: line.id,
+      size: line.size,
+      quantity: (quantities.get(key)?.quantity || 0) + quantity,
+    });
   }
 
-  const items = [...quantities.entries()].map(([id, quantity]) => {
-    if (quantity > 10) {
-      throw badRequest("Invalid quantity");
-    }
-    return { id, quantity };
-  });
+  const items = [...quantities.values()];
+  if (items.some(({ quantity }) => quantity > 10)) {
+    throw badRequest("Invalid quantity");
+  }
 
   return { customer, items };
 }
@@ -79,6 +86,7 @@ export function priceOrderLines(requested, shoesById) {
     }
     return {
       id: line.id,
+      size: line.size,
       name: String(product.name || "Article").slice(0, 200),
       quantity: line.quantity,
       unitPriceCents,

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import IntentLink from '@/components/IntentLink'
 import { lookOf, productHref } from '@/config/looks'
 import { formatPrice } from '@/lib/cart.mjs'
-import { readStock } from '@/lib/stock.mjs'
+import { totalStock } from '@/lib/sizes.mjs'
 import styles from '@/styles/ShoeWall.module.css'
 
 // Pairs standing on shop shelves; a pair lights up its own colour on hover.
@@ -29,7 +29,7 @@ export default function ShoeWall({ products }) {
                 <span className={styles.brand}>{product.brand}</span>
                 <span className={styles.name}>{product.name}</span>
                 <span className={styles.price}>
-                  {readStock(product.stock) === 0 ? 'Sold out' : formatPrice(product.price)}
+                  {totalStock(product) === 0 ? 'Sold out' : formatPrice(product.price)}
                 </span>
               </span>
             </IntentLink>

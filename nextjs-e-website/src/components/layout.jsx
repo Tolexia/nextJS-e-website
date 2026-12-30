@@ -9,7 +9,7 @@ import Logo from '@/components/Logo'
 import Quantity from '@/components/Quantity'
 import { useCart } from '@/components/cartContext'
 import { lookOf } from '@/config/looks'
-import { cartCents, formatCents, lineCents, maxQuantity } from '@/lib/cart.mjs'
+import { cartCents, formatCents, lineCents, lineKey, maxQuantity } from '@/lib/cart.mjs'
 
 const LINKS = [
     { href: '/items', label: 'All pairs' },
@@ -61,22 +61,23 @@ function Bag() {
                             {items.map((item) => {
                                 const look = lookOf(item);
                                 return (
-                                    <li key={item.id} style={look.style}>
+                                    <li key={lineKey(item)} style={look.style}>
                                         <span className={styles.thumb}>
                                             {look.image && <Image src={look.image} alt="" width={96} height={50} />}
                                         </span>
                                         <div>
                                             <p className={styles.lineName}>{item.name}</p>
+                                            <p className={styles.lineSize}>EU {item.size}</p>
                                             <Quantity
-                                                label={item.name}
+                                                label={`${item.name}, EU ${item.size}`}
                                                 value={item.nb}
                                                 max={maxQuantity(item)}
-                                                onChange={(nb) => setQuantity(item.id, nb)}
+                                                onChange={(nb) => setQuantity(lineKey(item), nb)}
                                             />
                                         </div>
                                         <div className={styles.lineEnd}>
                                             <span>{formatCents(lineCents(item))}</span>
-                                            <button type="button" aria-label={`Remove ${item.name}`} onClick={() => setQuantity(item.id, 0)}>Remove</button>
+                                            <button type="button" aria-label={`Remove ${item.name}, EU ${item.size}`} onClick={() => setQuantity(lineKey(item), 0)}>Remove</button>
                                         </div>
                                     </li>
                                 );

@@ -26,8 +26,8 @@ export function CartProvider({ children }) {
     setCartOpen(true);
   }
 
-  function setQuantity(id, quantity) {
-    setItems((prev) => setLineQuantity(prev, id, quantity));
+  function setQuantity(key, quantity) {
+    setItems((prev) => setLineQuantity(prev, key, quantity));
   }
 
   function clearCart() {

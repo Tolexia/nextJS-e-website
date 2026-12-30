@@ -8,8 +8,8 @@ import Quantity from '@/components/Quantity'
 import Seo from '@/components/Seo'
 import { useCart } from '@/components/cartContext'
 import { lookOf } from '@/config/looks'
-import { formatPrice, maxQuantity } from '@/lib/cart.mjs'
-import { readStock } from '@/lib/stock.mjs'
+import { formatPrice, lineKey, maxQuantity } from '@/lib/cart.mjs'
+import { offeredSizes } from '@/lib/sizes.mjs'
 
 function struckPrice(price, discount) {
     const percent = Number.parseInt(discount, 10);
@@ -23,23 +23,28 @@ function struckPrice(price, discount) {
     return (current / (1 - percent / 100)).toFixed(2);
 }
 
-function stockLabel(stock, available) {
-    if (stock === null) {
+function stockLabel(sizes, chosen, available) {
+    if (sizes.length === 0) {
         return "Not available to order yet";
     }
-    if (stock === 0) {
-        return "Sold out";
+    if (sizes.every(({ stock }) => stock === 0)) {
+        return "Sold out in every size";
+    }
+    if (!chosen) {
+        return "Pick your size";
     }
     if (available === 0) {
-        return "All the pairs you can order are in your bag";
+        return `All the pairs you can order in EU ${chosen.size} are in your bag`;
     }
-    return stock <= 5 ? `Only ${stock} left` : "In stock";
+    return chosen.stock <= 5 ? `Only ${chosen.stock} left in EU ${chosen.size}` : `EU ${chosen.size} is in stock`;
 }
 
 function ProductView({ item }) {
     const { addItem, items: cartItems } = useCart();
     const [count, setCount] = useState(1);
     const [shot, setShot] = useState(0);
+    const [size, setSize] = useState(null);
+    const [sizeMissing, setSizeMissing] = useState(false);
     const look = lookOf(item);
     // A single photo shows the same thing as the cutout.
     const shots = look.cutout
@@ -48,10 +53,24 @@ function ProductView({ item }) {
     const onStage = Boolean(look.cutout) && shot === 0;
 
     const previousPrice = struckPrice(item.price, item.discount);
-    const stock = readStock(item.stock);
-    const inCart = cartItems.find((entry) => entry.id === item.id)?.nb || 0;
-    const available = Math.max(0, maxQuantity(item) - inCart);
-    const quantity = Math.min(count, available);
+    const sizes = offeredSizes(item);
+    const orderable = sizes.some(({ stock }) => stock > 0);
+    const chosen = sizes.find((entry) => entry.size === size);
+    const pair = { ...item, size };
+    const inCart = cartItems.find((entry) => lineKey(entry) === lineKey(pair))?.nb || 0;
+    const available = Math.max(0, maxQuantity(pair) - inCart);
+    // Before a size is picked, the quantity stays at one.
+    const max = chosen ? available : Number(orderable);
+    const quantity = Math.min(count, max);
+
+    const addToBag = () => {
+        if (!chosen) {
+            setSizeMissing(true);
+            return;
+        }
+        addItem(pair, quantity);
+        setCount(1);
+    };
 
     return (
         <article className={styles.product} style={look.style}>
@@ -94,14 +113,34 @@ function ProductView({ item }) {
                     {formatPrice(item.price)}
                     {previousPrice && <> <s>{formatPrice(previousPrice)}</s> <span>−{Number.parseInt(item.discount, 10)}%</span></>}
                 </p>
-                <p className={styles.stock}>{stockLabel(stock, available)}</p>
+                {sizes.length > 0 && (
+                    <fieldset className={styles.sizes}>
+                        <legend>Size (EU)</legend>
+                        {sizes.map((entry) => (
+                            <label key={entry.size}>
+                                <input
+                                    type="radio"
+                                    name="size"
+                                    value={entry.size}
+                                    checked={entry.size === size}
+                                    disabled={entry.stock === 0}
+                                    onChange={() => { setSize(entry.size); setCount(1); setSizeMissing(false); }}
+                                />
+                                <span>{entry.size}</span>
+                            </label>
+                        ))}
+                    </fieldset>
+                )}
+                <p className={sizeMissing ? styles.missingSize : styles.stock} role="status">
+                    {sizeMissing ? "Pick a size first" : stockLabel(sizes, chosen, available)}
+                </p>
                 <div className={styles.buy}>
-                    <Quantity label={item.name} value={quantity} min={Math.min(1, available)} max={available} onChange={setCount} />
+                    <Quantity label={item.name} value={quantity} min={Math.min(1, max)} max={max} onChange={setCount} />
                     <button
                         type="button"
                         className={styles.add}
-                        disabled={available === 0}
-                        onClick={() => { addItem(item, quantity); setCount(1); }}
+                        disabled={max === 0}
+                        onClick={addToBag}
                     >
                         Add to bag
                     </button>

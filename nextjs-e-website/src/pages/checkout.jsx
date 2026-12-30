@@ -35,7 +35,7 @@ function Checkout({ paymentMode }) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...Object.fromEntries(new FormData(e.currentTarget)),
-                    items: items.map(({ id, nb }) => ({ id, quantity: nb })),
+                    items: items.map(({ id, size, nb }) => ({ id, size, quantity: nb })),
                 }),
             });
             const payload = await response.json().catch(() => ({}));

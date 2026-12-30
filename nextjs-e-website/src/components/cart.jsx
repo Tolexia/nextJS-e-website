@@ -2,7 +2,7 @@ import Image from 'next/image'
 import styles from "@/styles/Cart.module.css";
 import { useCart } from '@/components/cartContext'
 import { lookOf } from '@/config/looks'
-import { cartCents, formatCents, lineCents } from '@/lib/cart.mjs'
+import { cartCents, formatCents, lineCents, lineKey } from '@/lib/cart.mjs'
 
 export default function Cart()
 {
@@ -16,11 +16,11 @@ export default function Cart()
                     {items.map((item) => {
                         const look = lookOf(item);
                         return (
-                            <li key={item.id} style={look.style}>
+                            <li key={lineKey(item)} style={look.style}>
                                 <span className={styles.thumb}>
                                     {look.image && <Image src={look.image} alt="" width={96} height={50} />}
                                 </span>
-                                <span>{item.name}{item.nb > 1 ? ` × ${item.nb}` : ''}</span>
+                                <span>{item.name}, EU {item.size}{item.nb > 1 ? ` × ${item.nb}` : ''}</span>
                                 <span>{formatCents(lineCents(item))}</span>
                             </li>
                         );

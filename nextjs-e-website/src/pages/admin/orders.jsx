@@ -124,6 +124,7 @@ const AdminOrders = () => {
                 />
               </th>
               <th>N° Commande</th>
+              <th>Articles</th>
               <th>Statut</th>
               <th>Actions</th>
             </tr>
@@ -139,6 +140,13 @@ const AdminOrders = () => {
                   />
                 </td>
                 <td>#{id.slice(0, 8)}</td>
+                <td>
+                  {(Array.isArray(order.items) ? order.items : []).map((line, index) => (
+                    <div key={index}>
+                      {line.quantity ?? line.nb} × {line.name}{line.size ? `, EU ${line.size}` : ''}
+                    </div>
+                  ))}
+                </td>
                 <td>
                   <select
                     value={order.status}
