@@ -51,6 +51,7 @@ export default async function handler(req, res) {
     const stripe = new Stripe(secret);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      branding_settings: { display_name: "Sniky" },
       customer_email: customer.email,
       client_reference_id: orderRef.key,
       metadata: { orderId: orderRef.key },
