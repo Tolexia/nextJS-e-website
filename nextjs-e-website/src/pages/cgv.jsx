@@ -4,37 +4,36 @@ import { seller, sellerField } from "@/config/seller";
 export default function Cgv() {
   return (
     <LegalPage
-      title="Conditions générales de vente"
-      description="Prix, paiement, livraison et rétractation."
+      title="Terms of sale"
+      description="Prices, payment, delivery and returns."
     >
-      <h2>Prix</h2>
+      <h2>Prices</h2>
       <p>
-        Le prix payé est celui enregistré sur la fiche produit au moment de la
-        commande, en dollars américains. Le montant est recalculé par le serveur.
-        Un prix modifié dans le navigateur n&apos;est pas pris en compte.
+        You pay the price saved on the product page when you order, in US
+        dollars. The server works out the total again: a price changed in the
+        browser is ignored.
       </p>
-      <h2>Paiement</h2>
+      <h2>Payment</h2>
       <p>
-        Le paiement est encaissé par Stripe. La commande reste en attente de
-        paiement jusqu&apos;à confirmation de Stripe, puis passe au statut payée.
+        Stripe takes the payment. The order waits for payment until Stripe
+        confirms it, then it is marked as paid.
       </p>
-      <h2>Livraison</h2>
+      <h2>Delivery</h2>
       <p>
-        Les frais de port ne sont pas encore facturés séparément. L&apos;adresse
-        saisie au checkout est l&apos;adresse de livraison.
+        Shipping is not charged. The address given at checkout is the delivery
+        address.
       </p>
-      <h2>Rétractation</h2>
+      <h2>Right of withdrawal</h2>
       <p>
-        Pour un achat à distance auprès d&apos;un vendeur établi en France, le
-        client consommateur dispose de 14 jours pour se rétracter, à compter de
-        la réception. La demande se fait à {sellerField(seller.email)}. Le
-        remboursement est dû dans les 14 jours suivant la demande, via le moyen
-        de paiement utilisé.
+        When buying at a distance from a seller based in France, a consumer has
+        14 days from delivery to change their mind. Send the request
+        to: {sellerField(seller.email)}. The refund is due within 14 days of the
+        request, using the original payment method.
       </p>
-      <h2>Médiation</h2>
+      <h2>Mediation</h2>
       <p>
-        Le médiateur de la consommation compétent doit être indiqué ici avant
-        l&apos;ouverture au public.
+        A real shop must name its consumer mediator here before it opens to the
+        public.
       </p>
     </LegalPage>
   );

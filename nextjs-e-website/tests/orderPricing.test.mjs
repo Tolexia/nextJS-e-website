@@ -15,7 +15,7 @@ test("priceToCents rejette un prix négatif", () => {
 
 test("le prix envoyé par le client n'entre pas dans le calcul", () => {
   const priced = priceOrderLines(
-    [{ id: "abc", quantity: 2 }],
+    [{ id: "abc", size: 42, quantity: 2 }],
     { abc: { name: "Run", price: "80", clientPrice: "1" } }
   );
   assert.equal(priced.lines[0].unitPriceCents, 8000);
@@ -32,11 +32,11 @@ test("deux lignes du même article sont fusionnées", () => {
     city: "Nantes",
     country: "France",
     items: [
-      { id: "shoe1", quantity: 2, unitPriceCents: 1 },
-      { id: "shoe1", quantity: 3, unitPriceCents: 1 },
+      { id: "shoe1", size: 42, quantity: 2, unitPriceCents: 1 },
+      { id: "shoe1", size: 42, quantity: 3, unitPriceCents: 1 },
     ],
   });
-  assert.deepEqual(items, [{ id: "shoe1", quantity: 5 }]);
+  assert.deepEqual(items, [{ id: "shoe1", size: 42, quantity: 5 }]);
 });
 
 test("une quantité supérieure à 10 est refusée", () => {
@@ -49,8 +49,20 @@ test("une quantité supérieure à 10 est refusée", () => {
     city: "Nantes",
     country: "France",
     items: [
-      { id: "shoe1", quantity: 6 },
-      { id: "shoe1", quantity: 6 },
+      { id: "shoe1", size: 42, quantity: 6 },
+      { id: "shoe1", size: 42, quantity: 6 },
     ],
   }));
+});
+
+test("deux pointures du même article restent séparées", () => {
+  const customer = {
+    name: "Ada", email: "ada@example.com", phone: "0102030405",
+    address: "1 rue du Port", zipcode: "44000", city: "Nantes", country: "France",
+  };
+  const items = [{ id: "shoe1", size: 41, quantity: 1 }, { id: "shoe1", size: 42, quantity: 1 }];
+  assert.deepEqual(assertCheckoutInput({ ...customer, items }).items, items);
+  for (const size of [undefined, "42", 99, "../stock"]) {
+    assert.throws(() => assertCheckoutInput({ ...customer, items: [{ id: "shoe1", size, quantity: 1 }] }), /size/);
+  }
 });

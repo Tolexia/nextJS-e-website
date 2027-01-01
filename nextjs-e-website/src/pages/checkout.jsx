@@ -1,38 +1,29 @@
-import Head from 'next/head'
-import styles from '@/styles/Checkout.module.css'
-import Cart from "@/components/cart"
 import { useState } from 'react';
 import { useRouter } from 'next/router';
+import styles from '@/styles/Checkout.module.css'
+import Cart from "@/components/cart"
+import Seo from '@/components/Seo'
 import { useCart } from '@/components/cartContext';
 
-function cartLines(items) {
-    const quantities = new Map();
-    for (const item of items) {
-        if (!item?.id) {
-            throw new Error("Un article du panier est trop ancien. Retirez-le, puis ajoutez-le à nouveau depuis sa fiche.");
-        }
-        const quantity = Number(item.nb) || 0;
-        if (quantity <= 0) {
-            continue;
-        }
-        quantities.set(item.id, (quantities.get(item.id) || 0) + quantity);
-    }
-    if (quantities.size === 0) {
-        throw new Error("Le panier est vide.");
-    }
-    return [...quantities.entries()].map(([id, quantity]) => ({ id, quantity }));
-}
+const FIELDSETS = [
+    { legend: "Who is it for?", fields: [
+        { name: "name", label: "Full name", autoComplete: "name" },
+        { name: "email", label: "Email", type: "email", autoComplete: "email" },
+        { name: "phone", label: "Phone", type: "tel", autoComplete: "tel" },
+    ] },
+    { legend: "Where does it go?", fields: [
+        { name: "address", label: "Address", autoComplete: "street-address", wide: true },
+        { name: "zipcode", label: "ZIP code", autoComplete: "postal-code" },
+        { name: "city", label: "City", autoComplete: "address-level2" },
+        { name: "country", label: "Country", autoComplete: "country-name" },
+    ] },
+];
 
-function Checkout() {
-    const [formData, setFormData] = useState({});
+function Checkout({ paymentMode }) {
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const router = useRouter();
     const { items } = useCart();
-
-    const handleInputChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -43,87 +34,61 @@ function Checkout() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    name: formData.name,
-                    email: formData.email,
-                    phone: formData.phone,
-                    address: formData.address,
-                    zipcode: formData.zipcode,
-                    city: formData.city,
-                    country: formData.country,
-                    items: cartLines(items),
+                    ...Object.fromEntries(new FormData(e.currentTarget)),
+                    items: items.map(({ id, size, nb }) => ({ id, size, quantity: nb })),
                 }),
             });
             const payload = await response.json().catch(() => ({}));
             if (!response.ok) {
-                throw new Error(payload.message || "Le paiement n'a pas pu démarrer.");
+                throw new Error(payload.message || "The payment could not start. Try again.");
             }
             window.location.assign(payload.url);
         } catch (submitError) {
-            setError(submitError.message || "Le paiement n'a pas pu démarrer.");
+            setError(submitError.message || "The payment could not start. Try again.");
             setSubmitting(false);
         }
     };
 
     return (
-    <>
-      <Head>
-        <title>Checkout</title>
-        <meta name="description" content="Paiement de la commande" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
-        <main className={styles.mainSection}>
+        <div className={styles.checkout}>
+            <Seo title="Checkout" description="Delivery details and payment for your Sniky order." />
             <form onSubmit={handleSubmit} className={styles.form}>
-                <h1>CHECKOUT</h1>
-                {router.query.canceled && <p className={styles.error}>Paiement annulé. Votre panier est inchangé.</p>}
-                {error && <p className={styles.error}>{error}</p>}
-                <div>
-                <h3>BILLING DETAILS</h3>
-                <div className={styles.formdiv}>
-                <div>
-                    <label htmlFor="name">Name</label>
-                    <input type="text" name="name" id="name" onChange={handleInputChange} required />
-                </div>
-                <div>
-                    <label htmlFor="email">Email Address</label>
-                    <input type="email" name="email" id="email" onChange={handleInputChange} required />
-                </div>
-                <div>
-                    <label htmlFor="phone">Phone Number</label>
-                    <input type="tel" name="phone" id="phone" onChange={handleInputChange} required />
-                </div>
-                </div>
-            </div>
-            <div>
-                <h3>SHIPPING INFO</h3>
-                <div className={styles.formdiv}>
-                <div>
-                    <label htmlFor="address">Address</label>
-                    <input type="text" name="address" id="address" onChange={handleInputChange} required />
-                </div>
-                <div>
-                    <label htmlFor="zipcode">ZIP Code</label>
-                    <input type="text" name="zipcode" id="zipcode" onChange={handleInputChange} required />
-                </div>
-                <div>
-                    <label htmlFor="city">City</label>
-                    <input type="text" name="city" id="city" onChange={handleInputChange} required />
-                </div>
-                <div>
-                    <label htmlFor="country">Country</label>
-                    <input type="text" name="country" id="country" onChange={handleInputChange} required />
-                </div>
-                </div>
-            </div>
-            <p>Le montant est recalculé sur le serveur, puis encaissé par Stripe en dollars.</p>
-            <button type="submit" className={styles.submitButton} disabled={submitting || items.length === 0}>
-                {submitting ? "REDIRECTION..." : "PAYER"}
-            </button>
+                <h1>Checkout</h1>
+                {router.query.canceled && <p className={styles.notice}>Payment canceled. Your bag is unchanged.</p>}
+                {paymentMode === "test" && (
+                    <p className={styles.notice}>
+                        Test payment: no money moves. On the Stripe page, use card 4242 4242 4242 4242,
+                        any future date and any CVC.
+                    </p>
+                )}
+                {paymentMode === "off" && (
+                    <p className={styles.notice}>Payment is not switched on yet, so orders can’t be placed.</p>
+                )}
+                {FIELDSETS.map(({ legend, fields }) => (
+                    <fieldset key={legend}>
+                        <legend>{legend}</legend>
+                        {fields.map(({ name, label, type = "text", autoComplete, wide }) => (
+                            <div key={name} className={wide ? styles.wide : undefined}>
+                                <label htmlFor={name}>{label}</label>
+                                <input id={name} name={name} type={type} autoComplete={autoComplete} required />
+                            </div>
+                        ))}
+                    </fieldset>
+                ))}
+                {error && <p className={styles.error} role="alert">{error}</p>}
+                <button type="submit" disabled={submitting || items.length === 0 || paymentMode === "off"}>
+                    {submitting ? "Opening Stripe…" : "Pay with Stripe"}
+                </button>
             </form>
-            <Cart/>
-        </main>
-    </>
-  )
+            <Cart />
+        </div>
+    )
+}
+
+export async function getServerSideProps() {
+    const key = process.env.STRIPE_SECRET_KEY || "";
+    const paymentMode = !key ? "off" : /^(sk|rk)_test_/.test(key) ? "test" : "live";
+    return { props: { paymentMode } };
 }
 
 export default Checkout;

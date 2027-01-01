@@ -10,7 +10,7 @@ function siteUrl() {
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({ message: "Méthode non autorisée" });
+    return res.status(405).json({ message: "Method not allowed" });
   }
 
   let db = null;
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     const { customer, items } = assertCheckoutInput(req.body);
     const secret = process.env.STRIPE_SECRET_KEY;
     if (!secret) {
-      return res.status(503).json({ message: "Paiement indisponible" });
+      return res.status(503).json({ message: "Payment is not available yet" });
     }
 
     db = getAdminDatabase();
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
 
     const { lines, totalCents } = priceOrderLines(items, shoesById);
     for (const line of lines) {
-      await reserveProductStock(db, line.id, line.quantity);
+      await reserveProductStock(db, line);
       reserved.push(line);
     }
 
@@ -51,6 +51,7 @@ export default async function handler(req, res) {
     const stripe = new Stripe(secret);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      branding_settings: { display_name: "Sniky" },
       customer_email: customer.email,
       client_reference_id: orderRef.key,
       metadata: { orderId: orderRef.key },
@@ -59,7 +60,7 @@ export default async function handler(req, res) {
         price_data: {
           currency: "usd",
           unit_amount: line.unitPriceCents,
-          product_data: { name: line.name },
+          product_data: { name: `${line.name}, EU ${line.size}` },
         },
       })),
       success_url: `${siteUrl()}/order-confirmation?session_id={CHECKOUT_SESSION_ID}`,
@@ -84,12 +85,12 @@ export default async function handler(req, res) {
         await orderRef.remove().catch(() => {});
       } else {
         for (const line of reserved) {
-          await releaseProductStock(db, line.id, line.quantity).catch((releaseError) => console.error(releaseError));
+          await releaseProductStock(db, line).catch((releaseError) => console.error(releaseError));
         }
       }
     } else if (db) {
       for (const line of reserved) {
-        await releaseProductStock(db, line.id, line.quantity).catch((releaseError) => console.error(releaseError));
+        await releaseProductStock(db, line).catch((releaseError) => console.error(releaseError));
       }
     }
     const status = error.status || 500;
@@ -97,7 +98,7 @@ export default async function handler(req, res) {
       console.error(error);
     }
     return res.status(status).json({
-      message: status >= 500 ? "Impossible de créer la commande" : error.message,
+      message: status >= 500 ? "The order could not be created. Nothing was charged." : error.message,
     });
   }
 }

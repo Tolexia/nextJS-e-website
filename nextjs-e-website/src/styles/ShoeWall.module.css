@@ -1,0 +1,101 @@
+.wall {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  row-gap: 3rem;
+}
+
+.wall li {
+  grid-column: span 2;
+}
+
+.wall li:nth-child(5n + 1),
+.wall li:nth-child(5n + 2) {
+  grid-column: span 3;
+}
+
+.pair {
+  display: block;
+}
+
+/* The niche sits on a shelf that runs the full width of the row. */
+.niche {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: clamp(11rem, 26vw, 23rem);
+  padding: 0 8%;
+  border-bottom: 10px solid var(--shelf);
+  background: linear-gradient(var(--stage), var(--stage)) bottom / 100% 0 no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cutout {
+  width: min(100%, 27rem);
+  height: auto;
+  margin-bottom: -3px;
+}
+
+.photo {
+  width: 70%;
+  height: 90%;
+  object-fit: cover;
+}
+
+.pair:hover .niche,
+.pair:focus-visible .niche {
+  background-size: 100% 100%;
+}
+
+.tag {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  padding: 0.8rem 2.5rem 0 0;
+}
+
+.brand {
+  grid-column: 1 / -1;
+  color: var(--grey);
+  text-transform: capitalize;
+}
+
+.name,
+.price {
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+@media (max-width: 700px) {
+  .wall {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 2.25rem;
+  }
+
+  .wall li,
+  .wall li:nth-child(5n + 2) {
+    grid-column: span 1;
+  }
+
+  .wall li:nth-child(5n + 1) {
+    grid-column: span 2;
+  }
+
+  .niche {
+    height: 8rem;
+  }
+
+  .wall li:nth-child(5n + 1) .niche {
+    height: 13rem;
+  }
+
+  .tag {
+    grid-template-columns: 1fr;
+    padding-right: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .niche {
+    transition: none;
+  }
+}

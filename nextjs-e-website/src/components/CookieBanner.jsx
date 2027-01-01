@@ -28,12 +28,12 @@ export default function CookieBanner() {
   return (
     <div className={styles.banner} role="dialog" aria-label="Cookies">
       <p>
-        La mesure d&apos;audience reste éteinte tant que vous n&apos;acceptez pas.
-        <Link href="/cookies"> En savoir plus</Link>
+        Audience measurement stays off unless you accept.
+        <Link href="/cookies"> Learn more</Link>
       </p>
       <div className={styles.actions}>
-        <button type="button" onClick={() => choose("refused")}>Refuser</button>
-        <button type="button" onClick={() => choose("accepted")}>Accepter</button>
+        <button type="button" onClick={() => choose("refused")}>Refuse</button>
+        <button type="button" onClick={() => choose("accepted")}>Accept</button>
       </div>
     </div>
   );

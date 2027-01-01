@@ -1,25 +1,23 @@
 import styles from "@/styles/footer.module.css"
 import Link from 'next/link'
+import Logo from '@/components/Logo'
 
 export default function Footer()
 {
     return(
     <footer className={styles.footer}>
-        <div className={styles.footerLeft}>
-            <h6>sneakers</h6>
-            <p>Sneakers in an all in one stop to fullfill your style needs. We are a small team of shoes lovers and streetwear specialists who are devoted to helping you shine amongst the crowd.Come and visit our demo facility - we are open 7 days a week.</p>
-            <span>Copyright 2023. All Rights Reserved</span>
+        <div className={styles.about}>
+            <Logo />
+            <p>A demo shop. Brands and product names belong to their owners, and no pair is shipped.</p>
         </div>
-        <div className={styles.footerRight}>
-            <div className={styles.links}>
-                <Link href = "/">Home</Link>
-                <Link href = "/items">Catalogue</Link>
-                <Link href = "/mentions-legales">Mentions légales</Link>
-                <Link href = "/cgv">CGV</Link>
-                <Link href = "/confidentialite">Confidentialité</Link>
-                <Link href = "/cookies">Cookies</Link>
-            </div>
-        </div>
+        <nav className={styles.links} aria-label="Footer">
+            <Link href="/items">All pairs</Link>
+            <Link href="/about">About</Link>
+            <Link href="/mentions-legales">Legal notice</Link>
+            <Link href="/cgv">Terms of sale</Link>
+            <Link href="/confidentialite">Privacy</Link>
+            <Link href="/cookies">Cookies</Link>
+        </nav>
     </footer>
     )
 }

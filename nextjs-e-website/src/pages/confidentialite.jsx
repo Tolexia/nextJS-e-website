@@ -4,31 +4,33 @@ import { seller, sellerField } from "@/config/seller";
 export default function Confidentialite() {
   return (
     <LegalPage
-      title="Politique de confidentialité"
-      description="Données collectées pour la commande et la mesure d'audience."
+      title="Privacy"
+      description="Data collected for orders and audience measurement."
     >
-      <h2>Responsable</h2>
-      <p>{sellerField(seller.name)} — {sellerField(seller.email)}</p>
-      <h2>Commande</h2>
+      <h2>Controller</h2>
       <p>
-        Nom, e-mail, téléphone et adresse sont enregistrés pour livrer la
-        commande et prouver le paiement. Base : exécution du contrat. Durée :
-        le temps des obligations comptables applicables, à préciser avec le
-        conseil du vendeur avant ouverture.
+        {sellerField(seller.name)}. Contact: {sellerField(seller.email)}
       </p>
-      <h2>Paiement</h2>
+      <h2>Orders</h2>
       <p>
-        Les données de carte sont saisies chez Stripe. Ce site ne les stocke pas.
+        Name, email, phone and address are saved to handle the order and prove
+        the payment. Legal basis: performance of the contract. Retention: as
+        long as accounting rules require.
       </p>
-      <h2>Mesure d&apos;audience</h2>
+      <h2>Payment</h2>
       <p>
-        Google Analytics via Firebase ne démarre qu&apos;après acceptation du
-        bandeau cookies. Le refus n&apos;empêche pas de commander.
+        Card details are entered on Stripe. This site doesn’t store them.
       </p>
-      <h2>Droits</h2>
+      <h2>Audience measurement</h2>
       <p>
-        Accès, rectification, effacement, limitation, opposition et portabilité :
-        {sellerField(seller.email)}. Réclamation possible auprès de la CNIL.
+        Google Analytics, through Firebase, only starts once you accept it in the
+        cookie banner. You can order without accepting.
+      </p>
+      <h2>Your rights</h2>
+      <p>
+        Access, correction, deletion, restriction, objection and portability.
+        Contact: {sellerField(seller.email)}. You can also complain to the CNIL,
+        the French data protection authority.
       </p>
     </LegalPage>
   );

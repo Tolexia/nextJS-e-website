@@ -1,47 +1,34 @@
-import styles from "@/styles/Cart.module.css";
 import Image from 'next/image'
-import { resolveCartImage } from '@/utils/cartImage'
+import styles from "@/styles/Cart.module.css";
 import { useCart } from '@/components/cartContext'
+import { lookOf } from '@/config/looks'
+import { cartCents, formatCents, lineCents, lineKey } from '@/lib/cart.mjs'
 
 export default function Cart()
 {
     const { items } = useCart();
-    let computedTotal = 0;
-
-    const order = items.map((item, i) => {
-        if (!item || typeof item !== 'object') {
-            return null;
-        }
-        const quantity = Number(item.nb) || 0;
-        const totalThisItem = (Number.parseFloat(item.price) || 0) * quantity;
-        computedTotal += totalThisItem;
-        const imageSrc = resolveCartImage(item.filename);
-        return (
-            <div id={i} key={i} className={styles.cartItem}>
-                <Image
-                    src={imageSrc}
-                    alt={item.name || 'Product'}
-                    width={60}
-                    height={60}
-                />
-                <div className={styles.itemDescription}>
-                    <span className={styles.itemname}>{item.name}</span>
-                    <span className={styles.itemprice}>${item.price}</span>
-                </div>
-                <span data-id={i}>x{quantity}</span>
-            </div>
-        );
-    });
 
     return (
-        <div className={styles.cartSection}>
-            <h2>SUMMARY</h2>
-            {order.length > 0 ? <div className={styles.items}>{order}</div> : null}
-            <div className={styles.resumeItem}>
-                <span className={styles.resumeleft}>TOTAL</span>
-                <span className={styles.resumeright}>$ {computedTotal}</span>
-            </div>
-            <p>Frais de port non facturés. Le serveur recalcule ce total avant Stripe.</p>
-        </div>
+        <section className={styles.summary} aria-labelledby="summary-title">
+            <h2 id="summary-title">Your order</h2>
+            {items.length === 0 ? <p>Your bag is empty.</p> : (
+                <ul>
+                    {items.map((item) => {
+                        const look = lookOf(item);
+                        return (
+                            <li key={lineKey(item)} style={look.style}>
+                                <span className={styles.thumb}>
+                                    {look.image && <Image src={look.image} alt="" width={96} height={50} />}
+                                </span>
+                                <span>{item.name}, EU {item.size}{item.nb > 1 ? ` × ${item.nb}` : ''}</span>
+                                <span>{formatCents(lineCents(item))}</span>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+            <p className={styles.total}><span>Total</span><span>{formatCents(cartCents(items))}</span></p>
+            <p className={styles.note}>Shipping is free. The server checks prices and stock again before payment.</p>
+        </section>
     )
 }

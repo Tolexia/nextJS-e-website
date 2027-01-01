@@ -15,5 +15,5 @@ export function sellerIsComplete() {
 }
 
 export function sellerField(value) {
-  return value || "À compléter avant mise en ligne";
+  return value || "not provided (demo shop)";
 }

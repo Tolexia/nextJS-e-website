@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { parseCartFromStorage } from '@/utils/cartImage';
+import { addLine, normalizeCart, setLineQuantity } from '@/lib/cart.mjs';
 
 const CartContext = createContext(null);
 
@@ -9,7 +10,7 @@ export function CartProvider({ children }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    setItems(parseCartFromStorage());
+    setItems(normalizeCart(parseCartFromStorage()));
     setHydrated(true);
   }, []);
 
@@ -21,16 +22,12 @@ export function CartProvider({ children }) {
   }, [items, hydrated]);
 
   function addItem(item, quantity) {
-    const nb = Number(quantity) || 0;
-    if (nb <= 0 || !item) {
-      return;
-    }
-    setItems((prev) => [...prev, { ...item, nb }]);
+    setItems((prev) => addLine(prev, item, quantity));
     setCartOpen(true);
   }
 
-  function removeItem(index) {
-    setItems((prev) => prev.filter((_, i) => i !== Number(index)));
+  function setQuantity(key, quantity) {
+    setItems((prev) => setLineQuantity(prev, key, quantity));
   }
 
   function clearCart() {
@@ -47,7 +44,7 @@ export function CartProvider({ children }) {
         cartOpen,
         setCartOpen,
         addItem,
-        removeItem,
+        setQuantity,
         clearCart,
         hydrated,
       }}

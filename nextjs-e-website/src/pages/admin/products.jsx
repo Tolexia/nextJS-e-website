@@ -4,6 +4,7 @@ import styles from '@/styles/Admin.module.css';
 import firebase_app from "@/components/config";
 import WithAuth from '@/components/withAuth';
 import Link from 'next/link';
+import { totalStock } from '@/lib/sizes.mjs';
 
 const AdminProducts = () => {
   const [products, setProducts] = useState([]);
@@ -63,7 +64,7 @@ const AdminProducts = () => {
                 <td>{product.name}</td>
                 <td>${product.price}</td>
                 <td>{product.brand}</td>
-                <td>{product.stock ?? "—"}</td>
+                <td>{totalStock(product) ?? "—"}</td>
                 <td>
                   <Link href={`/admin/products/${id}/edit`}>
                     <button>Modifier</button>

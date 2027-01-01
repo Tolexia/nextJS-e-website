@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/orderPricing.test.mjs tests/stock.test.mjs"
+    "test": "node --test tests/orderPricing.test.mjs tests/stock.test.mjs tests/cart.test.mjs tests/stockReserve.test.mjs tests/orderDeletion.test.mjs tests/demoStock.test.mjs"
   },
   "dependencies": {
     "eslint": "^8.57.1",

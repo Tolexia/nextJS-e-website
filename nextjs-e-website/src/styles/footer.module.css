@@ -1,38 +1,29 @@
 .footer {
-    display: flex;
-    color: white;
-    background-color: black;
-    margin-top: 5em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding: 3.5rem var(--gutter);
+  background: var(--black);
+  color: var(--white);
 }
 
-.footer > div {
-    width: 50%;
-    padding:2em;
+.about {
+  max-width: 24rem;
 }
+
+.about p {
+  margin-top: 1.25rem;
+}
+
 .links {
-    text-align: right;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: start;
+  gap: 0.6rem 3rem;
 }
-.links a {
-    margin-left:1em;
-}
-.footer p, .footer span {
-    color: #acacac;
-    font-size: 14px;
-    margin-top: 1em;
-}
-footer.footer h6 {
-    font-size: 1.25em;
-}
-@media screen and (max-width:768px) 
-{
-    .footer {
-        flex-direction: column-reverse;
-    }
-    .footer > div {
-        width: 100%;
-    }
 
-    .footer div:first-child {
-        padding-top: 0;
-    }
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }

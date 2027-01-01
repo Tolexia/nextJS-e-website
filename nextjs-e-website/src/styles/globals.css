@@ -1,6 +1,19 @@
 @font-face {
-  font-family: khan;
-  src: url(./fonts/KumbhSans-VariableFont_wght.ttf);
+  font-family: Archivo;
+  src: url(./fonts/archivo.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --concrete: #e3e5e6;
+  --shelf: #c5c9cc;
+  --black: #141414;
+  --grey: #555b61;
+  --white: #ffffff;
+  --signal: #ff5b14;
+  --gutter: clamp(1rem, 3.5vw, 3.5rem);
 }
 
 * {
@@ -9,27 +22,54 @@
   margin: 0;
 }
 
-html,
-body {
-  max-width: 90vw;
-  overflow-x: hidden;
-  margin: auto;
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  /* color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb)); */
-    max-width: 1250px;
-    margin: auto;
-    font-family: khan;
+  background: var(--concrete);
+  color: var(--black);
+  font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }

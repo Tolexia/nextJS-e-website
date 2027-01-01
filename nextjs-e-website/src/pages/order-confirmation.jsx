@@ -1,31 +1,39 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import Seo from "@/components/Seo";
 import { useCart } from "@/components/cartContext";
+import styles from "@/styles/Legal.module.css";
 
 const OrderConfirmation = () => {
     const router = useRouter();
-    const { clearCart } = useCart();
+    const { clearCart, hydrated } = useCart();
     const cleared = useRef(false);
     const sessionId = typeof router.query.session_id === "string" ? router.query.session_id : "";
 
     useEffect(() => {
-        if (!sessionId || cleared.current) {
+        if (!sessionId || !hydrated || cleared.current) {
             return;
         }
         cleared.current = true;
         clearCart();
-    }, [sessionId, clearCart]);
+    }, [sessionId, hydrated, clearCart]);
 
     return (
-        <div>
-            <h1>Paiement accepté</h1>
+        <div className={styles.article}>
+            <Seo title="Order" description="Status of your Sniky order." />
             {sessionId ? (
-                <p>Stripe a accepté le paiement. La commande passe au statut payée dès réception de la confirmation.</p>
+                <>
+                    <h1>Your pair is yours</h1>
+                    <p>Stripe accepted the payment. We mark the order as paid as soon as Stripe confirms it.</p>
+                </>
             ) : (
-                <p>Aucune session de paiement n&apos;est associée à cette page.</p>
+                <>
+                    <h1>No order here</h1>
+                    <p>This page opens after a payment. No payment is linked to it right now.</p>
+                </>
             )}
-            <Link href="/">Retour à l&apos;accueil</Link>
+            <p><Link href="/items">Back to the wall</Link></p>
         </div>
     );
 };
